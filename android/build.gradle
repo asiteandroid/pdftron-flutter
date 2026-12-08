@@ -40,6 +40,6 @@ android {
 
 dependencies {
     // Apryse SDK dependencies
-    api "com.pdftron:pdftron:11.10.0"
-    api "com.pdftron:tools:11.10.0"
+    api "com.pdftron:pdftron:12.3.0"
+    api "com.pdftron:tools:12.3.0"
 }
