@@ -72,26 +72,11 @@
     }];
     
     [instance registerEventChannels:messenger];
-    [instance initPTDocumentComtroller];
-//    [instance initTabbedDocumentViewController];
+    
+    [instance initTabbedDocumentViewController];
     [instance presentTabbedDocumentViewController];
     
     return instance;
-}
-
--(void) initPTDocumentComtroller
-{
-    self.ptFlutterDocumentController = [[PTFlutterDocumentController alloc]init];
-    self.ptFlutterDocumentController.delegate = self;
-    
-    ((PTFlutterDocumentController*)self.ptFlutterDocumentController).plugin = self;
-    
-    if (self.config && ((PTFlutterDocumentController*)self.ptFlutterDocumentController).isDocCtrlrConfigured == NO) {
-        [[self class] configureDocumentController:(PTFlutterDocumentController*)self.ptFlutterDocumentController
-                                           withConfig:self.config];
-        ((PTFlutterDocumentController *)self.ptFlutterDocumentController).docCtrlrConfigured = YES;
-    }
-    
 }
 
 - (void)initTabbedDocumentViewController
@@ -114,15 +99,15 @@
 
 - (void)presentTabbedDocumentViewController
 {
-    PTNavigationController *navigationController = [[PTNavigationController alloc] initWithRootViewController:self.ptFlutterDocumentController];
+    PTNavigationController *navigationController = [[PTNavigationController alloc] initWithRootViewController:self.tabbedDocumentViewController];
     
-    navigationController.ptDocumentController = (PTFlutterDocumentController *)self.ptFlutterDocumentController;
+    navigationController.tabbedDocumentViewController = self.tabbedDocumentViewController;
     
     UIViewController *presentingViewController = UIApplication.sharedApplication.keyWindow.rootViewController;
     
     if (self.isWidgetView) {
-        [presentingViewController addChildViewController:self.ptFlutterDocumentController];
-        [self.ptFlutterDocumentController didMoveToParentViewController:presentingViewController];
+        [presentingViewController addChildViewController:navigationController];
+        [navigationController didMoveToParentViewController:presentingViewController];
         
     } else {
         navigationController.modalPresentationStyle = UIModalPresentationFullScreen;
@@ -1369,13 +1354,18 @@
 -(UIView*)view
 {
     // Note: this will only be called if it is the widget version
-    return self.ptFlutterDocumentController.view;
+    return self.tabbedDocumentViewController.navigationController.view;
 }
 
 #pragma mark - Cleanup
 
 -(void)dealloc
 {
+    if (self.isWidgetView)
+    {
+        [self.tabbedDocumentViewController.navigationController willMoveToParentViewController:nil];
+        [self.tabbedDocumentViewController.navigationController removeFromParentViewController];
+    }
 }
 
 #pragma mark - EventSinks
@@ -1861,9 +1851,12 @@
     self.config = config;
     
     // get base
-    if(!self.ptFlutterDocumentController){
-        [self initPTDocumentComtroller];
+    
+    if (!self.tabbedDocumentViewController) {
+        [self initTabbedDocumentViewController];
     }
+    
+    [PdftronFlutterPlugin configureTabbedDocumentViewController:self.tabbedDocumentViewController withConfig:config];
     
     NSError* error;
     
@@ -1887,8 +1880,9 @@
         } else if ([document hasPrefix:@"/"]) {
             fileURL = [NSURL fileURLWithPath:document];
         }
-        [self.ptFlutterDocumentController openDocumentWithURL:fileURL password:password];
-
+            
+        [self.tabbedDocumentViewController openDocumentWithURL:fileURL
+                                                      password:password];
     } else {
         NSString *base64FileExtension = @".pdf";
         if([[configDict allKeys] containsObject:PTBase64FileExtensionKey]) {
@@ -1914,11 +1908,19 @@
                 return;
             }
             
-            [self.ptFlutterDocumentController openDocumentWithURL:fileURL password:password];
+            [[(PTFlutterTabbedDocumentController *)(self.tabbedDocumentViewController) tempFiles] addObject:path];
+            
+            [self.tabbedDocumentViewController openDocumentWithURL:fileURL
+                                                          password:password];
         }
     }
     
-    ((PTFlutterDocumentController*)self.ptFlutterDocumentController).openResult = flutterResult;
+    if (!self.tabbedDocumentViewController.navigationController) {
+        
+        [self presentTabbedDocumentViewController];
+    }
+    
+    ((PTFlutterDocumentController*)self.tabbedDocumentViewController.childViewControllers.lastObject).openResult = flutterResult;
     
     PTFlutterDocumentController *documentController = (PTFlutterDocumentController *) [self getDocumentController];
     if (!documentController.isDocCtrlrConfigured) {
@@ -3699,7 +3701,7 @@
 #pragma mark - Helper
 
 - (PTDocumentController *)getDocumentController {
-    return self.ptFlutterDocumentController;
+    return [PdftronFlutterPlugin PT_getSelectedDocumentController:self.tabbedDocumentViewController];
 }
 
 + (PTDocumentController *)PT_getSelectedDocumentController:(PTTabbedDocumentViewController *)tabbedDocumentViewController {

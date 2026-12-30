@@ -16,8 +16,8 @@ A new flutter plugin project.
   s.source_files = 'pdftron_flutter/Sources/pdftron_flutter/**/*.{h,m}'
   s.public_header_files = 'pdftron_flutter/Sources/pdftron_flutter/include/**/*.h'
   s.dependency 'Flutter'
-  s.dependency 'PDFTron'
-  s.dependency 'PDFTronTools'
+  s.dependency 'PDFTron', '~> 12.3.0'
+  s.dependency 'PDFTronTools', '~> 12.3.0'
 
   s.frameworks = 'PDFNet', 'Tools'
 end

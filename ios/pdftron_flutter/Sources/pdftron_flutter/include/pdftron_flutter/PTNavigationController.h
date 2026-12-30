@@ -8,8 +8,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface PTNavigationController : UINavigationController
 
-@property (nonatomic, strong) PTTabbedDocumentViewController* tabbedDocumentViewController;
-@property (nonatomic, strong) PTFlutterDocumentController* ptDocumentController;
+@property (nonatomic, weak, nullable) PTTabbedDocumentViewController* tabbedDocumentViewController;
 
 @end
 
