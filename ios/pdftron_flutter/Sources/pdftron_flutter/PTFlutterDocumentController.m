@@ -1322,7 +1322,7 @@ static BOOL PT_addMethod(Class cls, SEL selector, void (^block)(id))
                //default right app nav bar
                UIBarButtonItem *appBarButtonItem = [self itemForButton:rightBarItemString
                                                    inViewController:self];
-               if (rightBarItem) {
+               if (appBarButtonItem) {
                    [rightBarItems addObject:appBarButtonItem];
                }
            }
@@ -1334,7 +1334,9 @@ static BOOL PT_addMethod(Class cls, SEL selector, void (^block)(id))
                
                UIBarButtonItem *appBarButtonItem = [self createBarButtonItemWithDictionary:rightBarItemDictionary];
                
-               [rightBarItems addObject:appBarButtonItem];
+               if (appBarButtonItem) {
+                   [rightBarItems addObject:appBarButtonItem];
+               }
                
            }
        }
@@ -1493,7 +1495,8 @@ static BOOL PT_addMethod(Class cls, SEL selector, void (^block)(id))
     NSString *toolbarId = dictionary[PTAnnotationToolbarKeyId];
     NSString *toolbarName = dictionary[PTAnnotationToolbarKeyName];
     NSString *toolbarIcon = dictionary[PTAnnotationToolbarKeyIcon];
-    NSArray<NSString *> *toolbarItems = [PdftronFlutterPlugin PT_JSONStringToId:dictionary[PTAnnotationToolbarKeyItems]];
+    id toolbarItemsValue = dictionary[PTAnnotationToolbarKeyItems];
+    NSArray<NSString *> *toolbarItems = [toolbarItemsValue isKindOfClass:[NSArray class]] ? toolbarItemsValue : [PdftronFlutterPlugin PT_JSONStringToId:toolbarItemsValue];
     
     UIImage *toolbarImage = nil;
     if (toolbarIcon) {
@@ -1894,7 +1897,9 @@ static BOOL PT_addMethod(Class cls, SEL selector, void (^block)(id))
                 NSArray<UIBarButtonItem *> *compactItems = [self.navigationItem leftBarButtonItemsForSizeClass:UIUserInterfaceSizeClassCompact];
                 if (compactItems) {
                     NSMutableArray<UIBarButtonItem *> *mutableItems = [compactItems mutableCopy];
-                    [mutableItems removeObjectAtIndex:0];
+                    if (mutableItems.count > 0) {
+                        [mutableItems removeObjectAtIndex:0];
+                    }
                     [mutableItems insertObject:navButton atIndex:0];
                     compactItems = [mutableItems copy];
                 } else {
@@ -1908,7 +1913,9 @@ static BOOL PT_addMethod(Class cls, SEL selector, void (^block)(id))
                 NSArray<UIBarButtonItem *> *regularItems = [self.navigationItem leftBarButtonItemsForSizeClass:UIUserInterfaceSizeClassRegular];
                 if (regularItems) {
                     NSMutableArray<UIBarButtonItem *> *mutableItems = [regularItems mutableCopy];
-                    [mutableItems removeObjectAtIndex:0];
+                    if (mutableItems.count > 0) {
+                        [mutableItems removeObjectAtIndex:0];
+                    }
                     [mutableItems insertObject:navButton atIndex:0];
                     regularItems = [mutableItems copy];
                 } else {

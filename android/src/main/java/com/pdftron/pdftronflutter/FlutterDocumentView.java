@@ -9,6 +9,10 @@ import androidx.fragment.app.FragmentManager;
 import com.pdftron.pdftronflutter.helpers.PluginUtils;
 import com.pdftron.pdftronflutter.views.DocumentView;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 import io.flutter.plugin.common.BinaryMessenger;
 import io.flutter.plugin.common.EventChannel;
 import io.flutter.plugin.common.MethodCall;
@@ -45,6 +49,17 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
 
     private final MethodChannel methodChannel;
 
+    // Event channels use global names, so a stream handler is only cleared on dispose
+    // if this view still owns it (a newer view may have replaced it).
+    private static final Map<String, FlutterDocumentView> sEventChannelOwners = new ConcurrentHashMap<>();
+    private final Map<String, EventChannel> mEventChannels = new HashMap<>();
+
+    private EventChannel track(EventChannel channel, String name) {
+        mEventChannels.put(name, channel);
+        sEventChannelOwners.put(name, this);
+        return channel;
+    }
+
     public FlutterDocumentView(Context context, Context activityContext, BinaryMessenger messenger, int id) {
 
         registerWith(messenger);
@@ -64,7 +79,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
     public void registerWith(BinaryMessenger messenger) {
 
         final EventChannel annotEventChannel = new EventChannel(messenger, EVENT_EXPORT_ANNOTATION_COMMAND);
-        annotEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(annotEventChannel, EVENT_EXPORT_ANNOTATION_COMMAND).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setExportAnnotationCommandEventEmitter(emitter);
@@ -77,7 +92,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
         });
 
         final EventChannel bookmarkEventChannel = new EventChannel(messenger, EVENT_EXPORT_BOOKMARK);
-        bookmarkEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(bookmarkEventChannel, EVENT_EXPORT_BOOKMARK).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setExportBookmarkEventEmitter(emitter);
@@ -90,7 +105,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
         });
 
         final EventChannel documentLoadedEventChannel = new EventChannel(messenger, EVENT_DOCUMENT_LOADED);
-        documentLoadedEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(documentLoadedEventChannel, EVENT_DOCUMENT_LOADED).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setDocumentLoadedEventEmitter(emitter);
@@ -103,7 +118,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
         });
 
         final EventChannel documentErrorEventChannel = new EventChannel(messenger, EVENT_DOCUMENT_ERROR);
-        documentErrorEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(documentErrorEventChannel, EVENT_DOCUMENT_ERROR).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setDocumentErrorEventEmitter(emitter);
@@ -116,7 +131,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
         });
 
         final EventChannel annotationChangedEventChannel = new EventChannel(messenger, EVENT_ANNOTATION_CHANGED);
-        annotationChangedEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(annotationChangedEventChannel, EVENT_ANNOTATION_CHANGED).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setAnnotationChangedEventEmitter(emitter);
@@ -129,7 +144,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
         });
 
         final EventChannel annotationSelectedEventChannel = new EventChannel(messenger, EVENT_ANNOTATIONS_SELECTED);
-        annotationSelectedEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(annotationSelectedEventChannel, EVENT_ANNOTATIONS_SELECTED).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setAnnotationsSelectedEventEmitter(emitter);
@@ -142,7 +157,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
         });
 
         final EventChannel formFieldValueChangedEventChannel = new EventChannel(messenger, EVENT_FORM_FIELD_VALUE_CHANGED);
-        formFieldValueChangedEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(formFieldValueChangedEventChannel, EVENT_FORM_FIELD_VALUE_CHANGED).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setFormFieldValueChangedEventEmitter(emitter);
@@ -155,7 +170,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
         });
 
         final EventChannel behaviorActivatedEventChannel = new EventChannel(messenger, EVENT_BEHAVIOR_ACTIVATED);
-        behaviorActivatedEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(behaviorActivatedEventChannel, EVENT_BEHAVIOR_ACTIVATED).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setBehaviorActivatedEventEmitter(emitter);
@@ -168,7 +183,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
         });
 
         final EventChannel longPressMenuPressedEventChannel = new EventChannel(messenger, EVENT_LONG_PRESS_MENU_PRESSED);
-        longPressMenuPressedEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(longPressMenuPressedEventChannel, EVENT_LONG_PRESS_MENU_PRESSED).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setLongPressMenuPressedEventEmitter(emitter);
@@ -181,7 +196,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
         });
 
         final EventChannel annotationMenuPressedEventChannel = new EventChannel(messenger, EVENT_ANNOTATION_MENU_PRESSED);
-        annotationMenuPressedEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(annotationMenuPressedEventChannel, EVENT_ANNOTATION_MENU_PRESSED).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setAnnotationMenuPressedEventEmitter(emitter);
@@ -194,7 +209,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
         });
 
         final EventChannel leadingNavButtonPressedEventChannel = new EventChannel(messenger, EVENT_LEADING_NAV_BUTTON_PRESSED);
-        leadingNavButtonPressedEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(leadingNavButtonPressedEventChannel, EVENT_LEADING_NAV_BUTTON_PRESSED).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setLeadingNavButtonPressedEventEmitter(emitter);
@@ -202,12 +217,12 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
 
             @Override
             public void onCancel(Object arguments) {
-                documentView.setLeadingNavButtonIcon(null);
+                documentView.setLeadingNavButtonPressedEventEmitter(null);
             }
         });
 
         final EventChannel pageChangedEventChannel = new EventChannel(messenger, EVENT_PAGE_CHANGED);
-        pageChangedEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(pageChangedEventChannel, EVENT_PAGE_CHANGED).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setPageChangedEventEmitter(emitter);
@@ -220,7 +235,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
         });
 
         final EventChannel zoomChangedEventChannel = new EventChannel(messenger, EVENT_ZOOM_CHANGED);
-        zoomChangedEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(zoomChangedEventChannel, EVENT_ZOOM_CHANGED).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setZoomChangedEventEmitter(emitter);
@@ -233,7 +248,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
         });
 
         final EventChannel pageMovedEventChannel = new EventChannel(messenger, EVENT_PAGE_MOVED);
-        pageMovedEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(pageMovedEventChannel, EVENT_PAGE_MOVED).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setPageMovedEventEmitter(emitter);
@@ -247,7 +262,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
 
         final EventChannel annotationItemToolbarPressedEventChannel = new EventChannel(messenger,
                 EVENT_ANNOTATION_TOOLBAR_ITEM_PRESSED);
-        annotationItemToolbarPressedEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(annotationItemToolbarPressedEventChannel, EVENT_ANNOTATION_TOOLBAR_ITEM_PRESSED).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setAnnotationToolbarItemPressedEventEmitter(emitter);
@@ -260,7 +275,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
         });
 
         final EventChannel scrollChangedEventChannel = new EventChannel(messenger, EVENT_SCROLL_CHANGED);
-        scrollChangedEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(scrollChangedEventChannel, EVENT_SCROLL_CHANGED).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setScrollChangedEventEmitter(emitter);
@@ -274,7 +289,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
 
         // Hygen Generated Event Listeners (2)
         final EventChannel appBarButtonPressedEventChannel = new EventChannel(messenger, EVENT_APP_BAR_BUTTON_PRESSED);
-        appBarButtonPressedEventChannel.setStreamHandler(new EventChannel.StreamHandler() {
+        track(appBarButtonPressedEventChannel, EVENT_APP_BAR_BUTTON_PRESSED).setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 documentView.setAppBarButtonPressedEventEmitter(emitter);
@@ -314,5 +329,13 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
 
     @Override
     public void dispose() {
+        methodChannel.setMethodCallHandler(null);
+        for (Map.Entry<String, EventChannel> entry : mEventChannels.entrySet()) {
+            // remove(key, value) only succeeds if this view is still the owner
+            if (sEventChannelOwners.remove(entry.getKey(), this)) {
+                entry.getValue().setStreamHandler(null);
+            }
+        }
+        mEventChannels.clear();
     }
 }

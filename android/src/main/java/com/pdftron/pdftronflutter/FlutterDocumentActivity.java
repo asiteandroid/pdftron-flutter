@@ -501,7 +501,10 @@ public class FlutterDocumentActivity extends DocumentActivity implements ViewerC
     }
 
     private void detachActivity() {
-        sCurrentActivity = null;
+        // a newer activity may already have been attached before this one is destroyed
+        if (sCurrentActivity == this) {
+            sCurrentActivity = null;
+        }
     }
 
     public static FlutterDocumentActivity getCurrentActivity() {

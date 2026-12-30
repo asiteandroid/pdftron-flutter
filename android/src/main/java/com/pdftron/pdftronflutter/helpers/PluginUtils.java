@@ -2178,7 +2178,9 @@ public class PluginUtils {
     public static void onMethodCall(MethodCall call, MethodChannel.Result result, ViewerComponent component) {
         switch (call.method) {
             case FUNCTION_IMPORT_ANNOTATIONS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 String xfdf = call.argument(KEY_XFDF);
                 try {
                     importAnnotations(xfdf, true, result, component);
@@ -2189,7 +2191,9 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_MERGE_ANNOTATIONS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 String xfdf = call.argument(KEY_XFDF);
                 try {
                     importAnnotations(xfdf, false, result, component);
@@ -2200,7 +2204,9 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_EXPORT_ANNOTATIONS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 String annotationList = call.argument(KEY_ANNOTATION_LIST);
                 try {
                     exportAnnotations(annotationList, result, component);
@@ -2214,7 +2220,9 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_FLATTEN_ANNOTATIONS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 Boolean formsOnly = call.argument(KEY_FORMS_ONLY);
                 if (formsOnly != null) {
                     try {
@@ -2227,7 +2235,9 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_DELETE_ANNOTATIONS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 String annotationList = call.argument(KEY_ANNOTATION_LIST);
                 try {
                     deleteAnnotations(annotationList, result, component);
@@ -2241,7 +2251,9 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_SELECT_ANNOTATION: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 String annotation = call.argument(KEY_ANNOTATION);
                 try {
                     selectAnnotation(annotation, result, component);
@@ -2255,7 +2267,9 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_SET_FLAGS_FOR_ANNOTATIONS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 String annotationsWithFlags = call.argument(KEY_ANNOTATIONS_WITH_FLAGS);
                 try {
                     setFlagsForAnnotations(annotationsWithFlags, result, component);
@@ -2269,7 +2283,9 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_SET_PROPERTIES_FOR_ANNOTATION: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 String annotation = call.argument(KEY_ANNOTATION);
                 String properties = call.argument(KEY_ANNOTATION_PROPERTIES);
                 try {
@@ -2284,12 +2300,16 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_OPEN_ANNOTATION_LIST: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 openAnnotationList(result, component);
                 break;
             }
             case FUNCTION_IMPORT_ANNOTATION_COMMAND: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 String xfdfCommand = call.argument(KEY_XFDF_COMMAND);
                 try {
                     importAnnotationCommand(xfdfCommand, result, component);
@@ -2300,7 +2320,9 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_IMPORT_BOOKMARK_JSON: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 String bookmarkJson = call.argument(KEY_BOOKMARK_JSON);
                 try {
                     importBookmarkJson(bookmarkJson, result, component);
@@ -2311,17 +2333,23 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_SAVE_DOCUMENT: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 saveDocument(result, component);
                 break;
             }
             case FUNCTION_COMMIT_TOOL: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 commitTool(result, component);
                 break;
             }
             case FUNCTION_GET_PAGE_COUNT: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 try {
                     getPageCount(result, component);
                 } catch (PDFNetException ex) {
@@ -2331,12 +2359,16 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_HANDLE_BACK_BUTTON: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 handleBackButton(result, component);
                 break;
             }
             case FUNCTION_GET_PAGE_CROP_BOX: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 Integer pageNumber = call.argument(KEY_PAGE_NUMBER);
                 if (pageNumber != null) {
                     try {
@@ -2352,27 +2384,37 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_UNDO: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 undo(result, component);
                 break;
             }
             case FUNCTION_REDO: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 redo(result, component);
                 break;
             }
             case FUNCTION_CAN_UNDO: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 canUndo(result, component);
                 break;
             }
             case FUNCTION_CAN_REDO: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 canRedo(result, component);
                 break;
             }
             case FUNCTION_SET_CURRENT_PAGE: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 Integer pageNumber = call.argument(KEY_PAGE_NUMBER);
                 if (pageNumber != null) {
                     setCurrentPage(pageNumber, result, component);
@@ -2380,18 +2422,24 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_GET_DOCUMENT_PATH: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 getDocumentPath(result, component);
                 break;
             }
             case FUNCTION_SET_TOOL_MODE: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 String toolModeString = call.argument(KEY_TOOL_MODE);
                 setToolMode(toolModeString, result, component);
                 break;
             }
             case FUNCTION_SET_FLAG_FOR_FIELDS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 ArrayList<String> fieldNames = call.argument(KEY_FIELD_NAMES);
                 Integer flag = call.argument(KEY_FLAG);
                 Boolean flagValue = call.argument(KEY_FLAG_VALUE);
@@ -2406,7 +2454,9 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_SET_VALUES_FOR_FIELDS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 String fieldsString = call.argument(KEY_FIELDS);
                 if (fieldsString != null) {
                     try {
@@ -2422,17 +2472,23 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_CLOSE_ALL_TABS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 closeAllTabs(result, component);
                 break;
             }
             case FUNCTION_DELETE_ALL_ANNOTATIONS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 deleteAllAnnotations(result, component);
                 break;
             }
             case FUNCTION_GET_PAGE_ROTATION: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 Integer pageNumber = call.argument(KEY_PAGE_NUMBER);
                 if (pageNumber != null) {
                     getPageRotation(pageNumber, result, component);
@@ -2440,17 +2496,23 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_ROTATE_CLOCKWISE: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 rotateClockwise(result, component);
                 break;
             }
             case FUNCTION_ROTATE_COUNTER_CLOCKWISE: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 rotateCounterClockwise(result, component);
                 break;
             }
             case FUNCTION_EXPORT_AS_IMAGE: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 Integer pageNumber = call.argument(KEY_PAGE_NUMBER);
                 Integer dpi = call.argument(KEY_DPI);
                 String exportFormat = call.argument(KEY_EXPORT_FORMAT);
@@ -2471,27 +2533,37 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_GO_TO_PREVIOUS_PAGE: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 gotoPreviousPage(result, component);
                 break;
             }
             case FUNCTION_GO_TO_NEXT_PAGE: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 gotoNextPage(result, component);
                 break;
             }
             case FUNCTION_GO_TO_FIRST_PAGE: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 gotoFirstPage(result, component);
                 break;
             }
             case FUNCTION_GO_TO_LAST_PAGE: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 gotoLastPage(result, component);
                 break;
             }
             case FUNCTION_ADD_BOOKMARK: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 String title = call.argument(KEY_TITLE);
                 Integer pageNumber = call.argument(KEY_PAGE_NUMBER);
                 if (title != null && pageNumber != null) {
@@ -2500,92 +2572,128 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_OPEN_BOOKMARK_LIST: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 openBookmarkList(result, component);
                 break;
             }
             case FUNCTION_OPEN_LAYERS_LIST: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 openLayersList(result, component);
                 break;
             }
             case FUNCTION_OPEN_OUTLINE_LIST: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 openOutlineList(result, component);
                 break;
             }
             case FUNCTION_OPEN_THUMBNAILS_VIEW: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 openThumbnailsView(result, component);
                 break;
             }
             case FUNCTION_OPEN_ROTATE_DIALOG: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 openRotateDialog(result, component);
                 break;
             }
             case FUNCTION_OPEN_ADD_PAGES_VIEW: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 openAddPagesView(result, component);
                 break;
             }
             case FUNCTION_OPEN_VIEW_SETTINGS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 openViewSettings(result, component);
                 break;
             }
             case FUNCTION_OPEN_CROP: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 openCrop(result, component);
                 break;
             }
             case FUNCTION_OPEN_MANUAL_CROP: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 openManualCrop(result, component);
                 break;
             }
             case FUNCTION_OPEN_SEARCH: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 openSearch(result, component);
                 break;
             }
             case FUNCTION_OPEN_TAB_SWITCHER: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 openTabSwitcher(result, component);
                 break;
             }
             case FUNCTION_OPEN_GO_TO_PAGE_VIEW: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 openGoToPageView(result, component);
                 break;
             }
             case FUNCTION_OPEN_NAVIGATION_LISTS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 openNavigationLists(result, component);
                 break;
             }
             case FUNCTION_GET_CURRENT_PAGE: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 getCurrentPage(result, component);
                 break;
             }
             case FUNCTION_GET_SAVED_SIGNATURES: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 getSavedSignatures(result, component);
                 break;
             }
             case FUNCTION_GET_SAVED_SIGNATURE_FOLDER: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 getSavedSignatureFolder(result, component);
                 break;
             }
             case FUNCTION_GET_SAVED_SIGNATURE_JPG_FOLDER: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 getSavedSignatureJpgFolder(result, component);
                 break;
             }
             case FUNCTION_GROUP_ANNOTATIONS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 try {
                     groupAnnotations(call, result, component);
                 } catch (JSONException ex) {
@@ -2598,7 +2706,9 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_UNGROUP_ANNOTATIONS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 try {
                     ungroupAnnotations(call, result, component);
                 } catch (JSONException ex) {
@@ -2611,7 +2721,9 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_START_SEARCH_MODE: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 try {
                     startSearchMode(call, result, component);
                 } catch (JSONException ex) {
@@ -2621,27 +2733,37 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_EXIT_SEARCH_MODE: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 exitSearchMode(result, component);
                 break;
             }
             case FUNCTION_ZOOM_WITH_CENTER: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 zoomWithCenter(call, result, component);
                 break;
             }
             case FUNCTION_ZOOM_TO_RECT: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 zoomToRect(call, result, component);
                 break;
             }
             case FUNCTION_GET_ZOOM: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 getZoom(result, component);
                 break;
             }
             case FUNCTION_SET_ZOOM_LIMITS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 try {
                     setZoomLimits(call, result, component);
                 } catch (PDFNetException ex) {
@@ -2651,7 +2773,9 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_SET_BACKGROUND_COLOR: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 try {
                     setBackgroundColor(call, result, component);
                 } catch (PDFNetException ex) {
@@ -2661,7 +2785,9 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_SET_DEFAULT_PAGE_COLOR: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 try {
                     setDefaultPageColor(call, result, component);
                 } catch (PDFNetException ex) {
@@ -2671,7 +2797,9 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_GET_SCROLL_POS: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 try {
                     getScrollPos(result, component);
                 } catch (JSONException ex) {
@@ -2681,38 +2809,52 @@ public class PluginUtils {
                 break;
             }
             case FUNCTION_SET_HORIZONTAL_SCROLL_POSITION: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 setHorizontalScrollPosition(call, result, component);
                 break;
             }
             case FUNCTION_SET_VERTICAL_SCROLL_POSITION: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 setVerticalScrollPosition(call, result, component);
                 break;
             }
             case FUNCTION_SMART_ZOOM: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 smartZoom(call, result, component);
                 break;
             }
             case FUNCTION_GET_VISIBLE_PAGES: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 getVisiblePages(result, component);
                 break;
             }
             // Hygen Generated Method Cases
             case FUNCTION_SET_LAYOUT_MODE: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 setLayoutMode(call, result, component);
                 break;
             }
             case FUNCTION_SET_FIT_MODE: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 setFitMode(call, result, component);
                 break;
             }
             case FUNCTION_GET_ANNOTATIONS_ON_PAGE: {
-                checkFunctionPrecondition(component);
+                if (!checkFunctionPrecondition(component, result)) {
+                    break;
+                }
                 getAnnotationsOnPage(call, result, component);
                 break;
             }
@@ -2812,6 +2954,7 @@ public class PluginUtils {
                 pdfViewCtrl.docUnlock();
             }
         }
+        result.success(null);
     }
 
     private static void groupAnnotations(MethodCall call, MethodChannel.Result result, ViewerComponent component) throws PDFNetException, JSONException {
@@ -2871,6 +3014,7 @@ public class PluginUtils {
                 pdfViewCtrl.docUnlock();
             }
         }
+        result.success(null);
     }
 
     private static void importAnnotations(String xfdf, boolean replace, MethodChannel.Result result, ViewerComponent component) throws PDFNetException {
@@ -2989,8 +3133,8 @@ public class PluginUtils {
             if (shouldUnlock) {
                 pdfViewCtrl.docUnlock();
             }
-            result.success(null);
         }
+        result.success(null);
     }
 
     private static void deleteAnnotations(String annotationList, MethodChannel.Result result, ViewerComponent component) throws PDFNetException, JSONException {
@@ -3920,6 +4064,7 @@ public class PluginUtils {
         PDFDoc pdfDoc = component.getPdfDoc();
         if (pdfViewCtrl == null || pdfDoc == null) {
             result.error("InvalidState", "PDFViewCtrl not found", null);
+            return;
         }
         try {
             String imagePath = exportAsImageHelper(pdfDoc, pageNumber, dpi, exportFormat);
@@ -4282,7 +4427,7 @@ public class PluginUtils {
             }
         }
 
-        if (component.isAnnotationManagerEnabled() && component.getUserId() != null) {
+        if (component.isAnnotationManagerEnabled() && component.getUserId() != null && component.getToolManager() != null) {
             component.getToolManager().enableAnnotManager(
                     component.getUserId(),
                     component.getUserName(),
@@ -4533,9 +4678,12 @@ public class PluginUtils {
 
     // Helpers
 
-    private static void checkFunctionPrecondition(ViewerComponent component) {
-        Objects.requireNonNull(component);
-        Objects.requireNonNull(component.getPdfDoc());
+    private static boolean checkFunctionPrecondition(ViewerComponent component, MethodChannel.Result result) {
+        if (component == null || component.getPdfDoc() == null) {
+            result.error("InvalidState", "No document is open", null);
+            return false;
+        }
+        return true;
     }
 
     @Nullable

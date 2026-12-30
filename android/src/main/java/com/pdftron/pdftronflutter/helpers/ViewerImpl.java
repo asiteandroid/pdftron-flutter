@@ -365,7 +365,7 @@ public class ViewerImpl {
 
                         int annotType = AnnotUtils.getAnnotType(annot);
                         if (annotType == type) {
-                            mViewerComponent.getPdfViewCtrl().docUnlockRead();
+                            // the finally block releases the read lock
                             return true;
                         }
                     } catch (Exception e) {

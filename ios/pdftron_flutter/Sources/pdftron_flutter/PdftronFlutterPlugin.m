@@ -3,6 +3,37 @@
 #import "DocumentViewFactory.h"
 #import "PTNavigationController.h"
 
+// Forwards stream handler calls to the plugin without retaining it. The messenger holds
+// stream handlers for the lifetime of the engine, so a strong reference here would keep
+// every widget plugin (and its document view controllers) alive after the view is disposed.
+@interface PTWeakStreamHandler : NSObject <FlutterStreamHandler>
+@property (nonatomic, weak) id<FlutterStreamHandler> target;
+- (instancetype)initWithTarget:(id<FlutterStreamHandler>)target;
+@end
+
+@implementation PTWeakStreamHandler
+
+- (instancetype)initWithTarget:(id<FlutterStreamHandler>)target
+{
+    self = [super init];
+    if (self) {
+        _target = target;
+    }
+    return self;
+}
+
+- (FlutterError *)onListenWithArguments:(id)arguments eventSink:(FlutterEventSink)events
+{
+    return [self.target onListenWithArguments:arguments eventSink:events];
+}
+
+- (FlutterError *)onCancelWithArguments:(id)arguments
+{
+    return [self.target onCancelWithArguments:arguments];
+}
+
+@end
+
 @interface PdftronFlutterPlugin () <PTTabbedDocumentViewControllerDelegate, PTDocumentControllerDelegate>
 
 @property (nonatomic, strong) id config;
@@ -127,6 +158,9 @@
 
 - (void)registerEventChannels:(NSObject<FlutterBinaryMessenger> *)messenger
 {
+    // Widget instances are owned by their platform view, so they must not be retained by the channels.
+    id<FlutterStreamHandler> streamHandler = self.isWidgetView ? [[PTWeakStreamHandler alloc] initWithTarget:self] : self;
+
     FlutterEventChannel* xfdfEventChannel = [FlutterEventChannel eventChannelWithName:PTExportAnnotationCommandEventKey binaryMessenger:messenger];
 
     FlutterEventChannel* bookmarkEventChannel = [FlutterEventChannel eventChannelWithName:PTExportBookmarkEventKey binaryMessenger:messenger];
@@ -157,44 +191,44 @@
 
     FlutterEventChannel* scrollChangedEventChannel = [FlutterEventChannel eventChannelWithName:PTScrollChangedEventKey binaryMessenger:messenger];
 
-    [xfdfEventChannel setStreamHandler:self];
+    [xfdfEventChannel setStreamHandler:streamHandler];
     
-    [bookmarkEventChannel setStreamHandler:self];
+    [bookmarkEventChannel setStreamHandler:streamHandler];
     
-    [documentLoadedEventChannel setStreamHandler:self];
+    [documentLoadedEventChannel setStreamHandler:streamHandler];
     
-    [documentErrorEventChannel setStreamHandler:self];
+    [documentErrorEventChannel setStreamHandler:streamHandler];
     
-    [annotationChangedEventChannel setStreamHandler:self];
+    [annotationChangedEventChannel setStreamHandler:streamHandler];
     
-    [annotationsSelectedEventChannel setStreamHandler:self];
+    [annotationsSelectedEventChannel setStreamHandler:streamHandler];
     
-    [formFieldValueChangedEventChannel setStreamHandler:self];
+    [formFieldValueChangedEventChannel setStreamHandler:streamHandler];
     
-    [behaviorActivatedEventChannel setStreamHandler:self];
+    [behaviorActivatedEventChannel setStreamHandler:streamHandler];
 
-    [longPressMenuPressedEventChannel setStreamHandler:self];
+    [longPressMenuPressedEventChannel setStreamHandler:streamHandler];
     
-    [annotationMenuPressedEventChannel setStreamHandler:self];
+    [annotationMenuPressedEventChannel setStreamHandler:streamHandler];
 
-    [leadingNavButtonPressedEventChannel setStreamHandler:self];
+    [leadingNavButtonPressedEventChannel setStreamHandler:streamHandler];
     
-    [pageChangedEventChannel setStreamHandler:self];
+    [pageChangedEventChannel setStreamHandler:streamHandler];
     
-    [zoomChangedEventChannel setStreamHandler:self];
+    [zoomChangedEventChannel setStreamHandler:streamHandler];
     
-    [pageMovedEventChannel setStreamHandler:self];
+    [pageMovedEventChannel setStreamHandler:streamHandler];
 
-    [scrollChangedEventChannel setStreamHandler:self];
+    [scrollChangedEventChannel setStreamHandler:streamHandler];
 
     // Hygen Generated Event Listeners (2)
     FlutterEventChannel* annotationToolbarItemPressedEventChannel = [FlutterEventChannel eventChannelWithName:PTAnnotationToolbarItemPressedEventKey binaryMessenger:messenger];
 
-    [annotationToolbarItemPressedEventChannel setStreamHandler:self];
+    [annotationToolbarItemPressedEventChannel setStreamHandler:streamHandler];
     
     FlutterEventChannel* appBarButtonPressedEventChannel = [FlutterEventChannel eventChannelWithName:PTAppBarButtonPressedEventKey binaryMessenger:messenger];
 
-    [appBarButtonPressedEventChannel setStreamHandler:self];
+    [appBarButtonPressedEventChannel setStreamHandler:streamHandler];
 
 }
 
@@ -1206,6 +1240,7 @@
     NSLog(@"Document opened successfully");
     FlutterResult result = ((PTFlutterDocumentController*)documentController).openResult;
     if (result) {
+        ((PTFlutterDocumentController*)documentController).openResult = nil;
         result(@"Opened Document Successfully");
     }
 }
@@ -1216,8 +1251,9 @@
     FlutterResult result = ((PTFlutterDocumentController*)documentController).openResult;
     [self documentController:documentController documentError:nil];
     if (result) {
-        result([@"Opened Document Failed: %@" stringByAppendingString:error.description]);
-    } 
+        ((PTFlutterDocumentController*)documentController).openResult = nil;
+        result([FlutterError errorWithCode:@"open_document" message:@"Opened Document Failed" details:error.localizedDescription]);
+    }
 }
 
 #pragma mark - FlutterStreamHandler
@@ -1527,7 +1563,8 @@
         result([@"PDFNet " stringByAppendingFormat:@"%f", [PTPDFNet GetVersion]]);
     } else if ([call.method isEqualToString:PTInitializeKey]) {
         NSString *licenseKey = [PdftronFlutterPlugin PT_idAsNSString:call.arguments[PTLicenseArgumentKey]];
-        [PTPDFNet Initialize:licenseKey];
+        [PTPDFNet Initialize:licenseKey ?: @""];
+        result(nil);
     } else if ([call.method isEqualToString:PTOpenDocumentKey]) {
         [self handleOpenDocumentMethod:call.arguments resultToken:result];
     } else if ([call.method isEqualToString:PTImportAnnotationsKey]) {
@@ -1772,8 +1809,14 @@
     
     // put all annotations in a dict indexed by page number
     for (NSDictionary *idPageNumberPair in idPageNumberPairs) {
+        if (![idPageNumberPair isKindOfClass:[NSDictionary class]]) {
+            continue;
+        }
         NSNumber *pageNumber = [PdftronFlutterPlugin PT_idAsNSNumber:idPageNumberPair[PTAnnotPageNumberKey]];
         NSString *annotId = [PdftronFlutterPlugin PT_idAsNSString:idPageNumberPair[PTAnnotIdKey]];
+        if (!pageNumber || !annotId) {
+            continue;
+        }
         NSMutableArray <NSString *> *annotArray;
         if (!pageNumberAnnotDict[pageNumber]) {
             annotArray = [[NSMutableArray alloc] init];
@@ -1836,7 +1879,7 @@
     }
     
     if (document.length == 0) {
-        // error handling
+        flutterResult([FlutterError errorWithCode:@"open_document" message:@"Document path is empty" details:nil]);
         return;
     }
     
@@ -1880,6 +1923,11 @@
         } else if ([document hasPrefix:@"/"]) {
             fileURL = [NSURL fileURLWithPath:document];
         }
+        
+        if (!fileURL) {
+            flutterResult([FlutterError errorWithCode:@"open_document" message:@"Invalid document path or URL" details:document]);
+            return;
+        }
             
         [self.tabbedDocumentViewController openDocumentWithURL:fileURL
                                                       password:password];
@@ -1889,11 +1937,17 @@
             NSString *extension = [PdftronFlutterPlugin getConfigValue:configDict configKey:PTBase64FileExtensionKey class:[NSString class] error:&error];
             if (error) {
                 NSLog(@"An error occurs with config %@: %@", PTBase64FileExtensionKey, error.localizedDescription);
-            } else {
+            } else if (extension) {
                 base64FileExtension = extension;
             }
-            
+        }
+        
+        {
             NSData *data = [[NSData alloc] initWithBase64EncodedString:document options:0];
+            if (!data) {
+                flutterResult([FlutterError errorWithCode:@"open_document" message:@"Invalid base64 document" details:nil]);
+                return;
+            }
 
             NSMutableString *path = [[NSMutableString alloc] init];
             [path appendFormat:@"%@tmp%@%@", NSTemporaryDirectory(), [[NSUUID UUID] UUIDString], base64FileExtension];
@@ -1905,6 +1959,7 @@
             
             if (error) {
                 NSLog(@"Error: There was an error while trying to create a temporary file for base64 string. %@", error.localizedDescription);
+                flutterResult([FlutterError errorWithCode:@"open_document" message:@"Failed to create temporary file for base64 document" details:error.localizedDescription]);
                 return;
             }
             
@@ -2054,6 +2109,7 @@
     
     if (matchingAnnots.count == 0) {
         flutterResult(@"");
+        return;
     }
     
     PTVectorAnnot *resultAnnots = [[PTVectorAnnot alloc] init];
@@ -2497,6 +2553,7 @@
 
     if (matchingAnnots.count == 0) {
         flutterResult(@"");
+        return;
     }
 
     // group the annotations
@@ -2556,6 +2613,7 @@
 
     if (matchingAnnots.count == 0) {
         flutterResult(@"");
+        return;
     }
 
     [documentController.pdfViewCtrl DocLock:YES withBlock:^(PTPDFDoc * _Nullable doc) {
@@ -3394,6 +3452,7 @@
     }
     PTFlutterDocumentController *flutterDocumentController = (PTFlutterDocumentController *) documentController;
     if (flutterDocumentController.isTopToolbarsHidden) {
+        flutterResult(nil);
         return;
     };
     if (documentController.navigationItem.rightBarButtonItem != nil) {
@@ -3597,6 +3656,7 @@
         PTPDFRect* rect = [[PTPDFRect alloc] initWithX1:rectX1 y1:rectY1 x2:rectX2 y2:rectY2];
         [documentController.pdfViewCtrl ShowRect:pageNumber rect:rect];
     }
+    flutterResult(nil);
 }
 
 // Hygen Generated Methods
@@ -3651,6 +3711,7 @@
     }
     
     if (!fitMode) {
+        flutterResult(nil);
         return;
     }
     
@@ -3762,6 +3823,9 @@
 }
 
 + (id)PT_JSONStringToId:(NSString *)jsonString {
+    if (![jsonString isKindOfClass:[NSString class]] || jsonString.length == 0) {
+        return nil;
+    }
     NSData *annotListData = [jsonString dataUsingEncoding:NSUTF8StringEncoding];
     return [NSJSONSerialization JSONObjectWithData:annotListData options:kNilOptions error:nil];
 }
