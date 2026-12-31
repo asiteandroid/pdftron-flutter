@@ -1,3 +1,35 @@
+# 1.0.1-63 - November 25, 2026
+- Update Android to v12.3.0
+
+# 1.0.1-62 - October 13, 2026
+- Add Swift Package Manager support for iOS, using the [pdftron-apple-package](https://github.com/ApryseSDK/pdftron-apple-package) Swift package (PDFNet and Tools v12.2 or later) for apps integrating via SPM
+- Raise the minimum iOS deployment target to 13.0
+- CocoaPods integration remains supported
+
+# 1.0.1-61 - October 1, 2026
+- Update Android to v12.2.0
+
+# 1.0.1-60 - September 18, 2026
+- Update annotation author to display on annotation list/comments in iOS
+
+# 1.0.1-59 - August 25, 2026
+- Fix issue with missing resolve calls on Android
+
+# 1.0.1-58 - August 19, 2026
+- Update Android to v12.1.0
+
+# 1.0.1-57 - July 8, 2026
+- Update Android to v12.0.0
+
+# 1.0.1-56 - May 27, 2026
+- Update Android to v11.13.0
+
+# 1.0.1-55 - April 1, 2026
+- Update Android to v11.12.0
+
+# 1.0.1-54 - February 17, 2026
+- Update Android to v11.11.0
+
 # 1.0.1-52 - January 7, 2026
 - Update Android to v11.10.0
 
