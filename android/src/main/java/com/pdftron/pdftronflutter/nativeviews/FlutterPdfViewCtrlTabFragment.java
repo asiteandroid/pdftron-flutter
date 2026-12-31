@@ -23,6 +23,15 @@ public class FlutterPdfViewCtrlTabFragment extends PdfViewCtrlTabFragment2 {
 
     @Override
     public void onScrollChanged(int l, int t, int oldl, int oldt) {
+        if (mViewerComponent == null) {
+            return;
+        }
+        // Check the listener first so no JSON is built on every scroll frame when nobody listens.
+        EventChannel.EventSink eventSink = mViewerComponent.getScrollChangedEventEmitter();
+        if (eventSink == null) {
+            return;
+        }
+
         JSONObject jsonObject = new JSONObject();
 
         try {
@@ -32,11 +41,6 @@ public class FlutterPdfViewCtrlTabFragment extends PdfViewCtrlTabFragment2 {
             e.printStackTrace();
         }
 
-        if (mViewerComponent != null) {
-            EventChannel.EventSink eventSink = mViewerComponent.getScrollChangedEventEmitter();
-            if (eventSink != null) {
-                eventSink.success(jsonObject.toString());
-            }
-        }
+        eventSink.success(jsonObject.toString());
     }
 }

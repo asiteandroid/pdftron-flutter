@@ -1979,6 +1979,20 @@ static BOOL PT_addMethod(Class cls, SEL selector, void (^block)(id))
 - (void)viewWillDisappear:(BOOL)animated
 {
     [super viewWillDisappear:animated];
+    
+    // Not when something is only presented over the viewer, the open document still needs its file.
+    if (self.isBeingDismissed || self.navigationController.isBeingDismissed) {
+        [self deleteTempFiles];
+    }
+}
+
+- (void)dealloc
+{
+    [self deleteTempFiles];
+}
+
+- (void)deleteTempFiles
+{
     if (self.tempFiles) {
         for (NSString* path in self.tempFiles) {
             NSError* error;

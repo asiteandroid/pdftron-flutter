@@ -302,6 +302,9 @@
             NSError* error;
             
             for (NSString* key in configPairs.allKeys) {
+                // a bad value for one key must not make the following keys be skipped
+                error = nil;
+                
                 if([key isEqualToString:PTDisabledToolsKey])
                 {
                     
@@ -1520,6 +1523,11 @@
 
 -(void)documentController:(PTDocumentController *)docVC scrollChanged:(NSString *)scrollString
 {
+    // This fires on every scroll frame, so skip the work when nothing is listening.
+    if (self.scrollChangedEventSink == nil) {
+        return;
+    }
+    
     PTPDFViewCtrl *pdfViewCtrl = docVC.pdfViewCtrl;
     
     double horizontal = [pdfViewCtrl GetHScrollPos];

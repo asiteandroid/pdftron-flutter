@@ -2176,6 +2176,20 @@ public class PluginUtils {
     }
 
     public static void onMethodCall(MethodCall call, MethodChannel.Result result, ViewerComponent component) {
+        try {
+            dispatchMethodCall(call, result, component);
+        } catch (NullPointerException | ClassCastException | IllegalArgumentException ex) {
+            // Missing or wrongly typed arguments from Dart (e.g. unboxing a null Integer).
+            ex.printStackTrace();
+            try {
+                result.error("InvalidArgument", "Invalid arguments for " + call.method + ": " + ex, null);
+            } catch (IllegalStateException ignored) {
+                // a reply was already submitted
+            }
+        }
+    }
+
+    private static void dispatchMethodCall(MethodCall call, MethodChannel.Result result, ViewerComponent component) {
         switch (call.method) {
             case FUNCTION_IMPORT_ANNOTATIONS: {
                 if (!checkFunctionPrecondition(component, result)) {

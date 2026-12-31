@@ -423,24 +423,9 @@ public class FlutterDocumentActivity extends DocumentActivity implements ViewerC
 
         super.onDestroy();
 
-        sExportAnnotationCommandEventEmitter.set(null);
-        sExportBookmarkEventEmitter.set(null);
-        sDocumentLoadedEventEmitter.set(null);
-        sDocumentErrorEventEmitter.set(null);
-        sAnnotationChangedEventEmitter.set(null);
-        sAnnotationsSelectionEventEmitter.set(null);
-        sFormFieldChangedEventEmitter.set(null);
-        sLongPressMenuPressedEventEmitter.set(null);
-        sAnnotationMenuPressedEventEmitter.set(null);
-        sLeadingNavButtonPressedEventEmitter.set(null);
-        sPageChangedEventEmitter.set(null);
-        sZoomChangedEventEmitter.set(null);
-        sPageMovedEventEmitter.set(null);
-        sAnnotationToolbarItemPressedEventEmitter.set(null);
-        sScrollChangedEventEmitter.set(null);
-
-        // Hygen Generated Event Listeners (4)
-        sAppBarButtonPressedEventEmitter.set(null);
+        // The event emitters are intentionally not cleared here: Dart's EventChannel subscriptions
+        // outlive this activity and onCancel already clears them, so clearing would silence events
+        // for the next activity.
 
         detachActivity();
     }

@@ -247,7 +247,7 @@ public class PluginMethodCallHandler implements MethodCallHandler {
         });
         
         final EventChannel scrollChangedEventChanel = new EventChannel(messenger, EVENT_SCROLL_CHANGED);
-        pageMovedEventChanel.setStreamHandler(new EventChannel.StreamHandler() {
+        scrollChangedEventChanel.setStreamHandler(new EventChannel.StreamHandler() {
             @Override
             public void onListen(Object arguments, EventChannel.EventSink emitter) {
                 FlutterDocumentActivity.setScrollChangedEventEmitter(emitter);
@@ -312,7 +312,11 @@ public class PluginMethodCallHandler implements MethodCallHandler {
                 break;
             }
             case FUNCTION_SET_REQUESTED_ORIENTATION: {
-                int requestedOrientation = call.argument(KEY_REQUESTED_ORIENTATION);
+                Integer requestedOrientation = call.argument(KEY_REQUESTED_ORIENTATION);
+                if (requestedOrientation == null) {
+                    result.error("InvalidArgument", "requestedOrientation is required", null);
+                    break;
+                }
                 FlutterDocumentActivity.setOrientation(requestedOrientation);
                 break;
             }
