@@ -12,6 +12,7 @@ import com.pdftron.pdftronflutter.views.DocumentView;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 import io.flutter.plugin.common.BinaryMessenger;
 import io.flutter.plugin.common.EventChannel;
@@ -51,7 +52,7 @@ public class FlutterDocumentView implements PlatformView, MethodChannel.MethodCa
 
     // Event channels use global names, so a stream handler is only cleared on dispose
     // if this view still owns it (a newer view may have replaced it).
-    private static final Map<String, FlutterDocumentView> sEventChannelOwners = new ConcurrentHashMap<>();
+    private static final ConcurrentMap<String, FlutterDocumentView> sEventChannelOwners = new ConcurrentHashMap<>();
     private final Map<String, EventChannel> mEventChannels = new HashMap<>();
 
     private EventChannel track(EventChannel channel, String name) {
