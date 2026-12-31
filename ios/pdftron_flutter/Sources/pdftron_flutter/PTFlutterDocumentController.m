@@ -57,6 +57,19 @@ static BOOL PT_addMethod(Class cls, SEL selector, void (^block)(id))
                selector:@selector(undoManagerSentNotification:)
                    name:PTUndoRedoManagerDidUndoNotification
                  object:undoRedoManager];
+    
+    // Large plans keep a lot of rendered content in memory (up to 80% of available memory by
+    // default). Release it when the app is backgrounded (including screen lock) so the process
+    // is less likely to be terminated while suspended.
+    [center addObserver:self
+               selector:@selector(applicationDidEnterBackground:)
+                   name:UIApplicationDidEnterBackgroundNotification
+                 object:nil];
+}
+
+- (void)applicationDidEnterBackground:(NSNotification *)notification
+{
+    [self.pdfViewCtrl PurgeMemory];
 }
 
 - (void)viewWillAppear:(BOOL)animated
